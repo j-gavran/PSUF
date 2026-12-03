@@ -166,6 +166,8 @@ cython_debug/
 *.npz
 *.npy
 *.h5
+*.hdf5
+*.hdf5.part
 solutions/
 
 # LaTeX build artifacts
