@@ -188,3 +188,6 @@ solutions/
 *.xdv
 *-blx.bib
 _minted*/
+
+*.pkl
+*.pt
