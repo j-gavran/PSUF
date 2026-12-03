@@ -2,6 +2,8 @@
 numpy>=2.1.0
 scipy>=1.14.1
 uncertainties>=3.2.2
+einops>=0.8.0
+awkward>=2.13.0
 
 # dataframes
 pandas>=2.2.2
@@ -12,13 +14,19 @@ matplotlib>=3.9.2
 mplhep>=0.3.51
 
 # ML
+torch>=2.14.0
 scikit-learn>=1.5.1
+gpytorch>=1.12
 
 # notebook
 jupyterlab>=4.6.4
 
 # progress bar
 tqdm>=4.66.5
+
+# hdf5
+h5py>=3.16.0
+hdf5plugin>=6.0.0
 
 # other
 requests>=2.28.1
