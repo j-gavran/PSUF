@@ -151,8 +151,6 @@ Seznam delcev, ki jih izmerimo, imenujemo seznam \textit{protocurkov}. Seznam, k
 
 Z izbiro parametra $p \in \{-1, 0, 1\}$ (ki nastopa zgolj v eksponentu) reproduciramo znane algoritme: \textit{anti-$k_t$}, Cambridge-Aachen in $k_t$ \cite{ktEllis:1993tq, CA-Dokshitzer:1997in, antikt-Cacciari:2008gp}. Primer gručenja z vsemi tremi algoritmi je prikazan na sliki~\ref{fig:jet_areas}.
 
-
-
 \begin{figure}[htb]
 	\centering
 	\includegraphics[width=1\linewidth]{jet_areas}
@@ -160,94 +158,9 @@ Z izbiro parametra $p \in \{-1, 0, 1\}$ (ki nastopa zgolj v eksponentu) reproduc
 	\label{fig:jet_areas}
 \end{figure}
 
-\section*{1. del naloge}
-
-\subsection*{Implementacija algoritmov}
-
-\begin{enumerate}
-    \item[1.] Implementiraj algoritem $K$-means po postopku, opisanem v razdelku \emph{Algoritem $K$-means} ali predstavljenem na predavanjih. Preizkusi implementacijo na priloženih podatkih v datoteki \texttt{gauss.npy}. Podatki so podani kot polje velikosti $400 \times 2$, ki predstavlja 400 delcev, pri čemer ima vsak delec dva parametra. Parametra sta naključno vzorčena iz dveh Gaussovih porazdelitev.  
-    Iz najdenih gruč določi povprečne vrednosti in standardne odklone obeh Gaussovih porazdelitev.  
-    Primerjaj rezultate z metodo Gaussian Mixture Model (GMM) iz knjižnice \texttt{sklearn} \cite{sklearn-gmm}.
-
-
-    \item[2.] V datoteki \texttt{h\_bb\_sorted.npy} je shranjeno polje dogodkov, pri čemer vsak dogodek predstavlja trk dveh protonov, ob katerem nastane Higgsov bozon, ki razpade na dva kvarka $b$ in $\overline{b}$. Vsak dogodek vsebuje različno število delcev, katerih parametri so podani v obliki Pythonovega tupla $(p_T, \eta, \phi, m)$. Masa $m$ v tej nalogi ni pomembna. Vrednosti so simulirane z upoštevanjem efekta hadronizacije. Upoštevaj, da je geometrija cilindrična in da gručenje poteka v ravnini $(\eta, \phi)$ s periodičnimi robnimi pogoji za $\phi$.
-    
-    % \item[2.] V datoteki \texttt{h\_bb\_sorted.npy} je shranjen niz dogodkov, pri čemer vsak dogodek predstavlja trk dveh protonov, ob katerem nastane Higgsov bozon, ki razpade na dva kvarka $b$ in $\overline{b}$. Vsak dogodek vsebuje različno število delcev, katerih parametri so podani v obliki Pythonovega tupla $(p_T, \eta, \phi, m)$. Masa $m$ v tej nalogi ni pomembna. Vrednosti so simulirane z upoštevanjem efekta hadronizacije. {\color{red} Upoštevaj, da je geometrija cilindrična, gručenje poteka na mnogoterosti $\mathbb{R} \times S^1$, torej v ravnini ($\eta$, $\phi$) s periodičnimi robnimi pogoji za $\phi$.}
-
-    Uporabi implementiran algoritem $K$-means na prvem dogodku iz datoteke \texttt{h\_bb\_sorted.npy} za različno število centroidov $K$. Poišči gruči z največjo transverzalno gibalno količino $p_T$, ki pripadata curkama kvarkov $b$ in $\overline{b}$. Določi četverca gibalnih količin $p_1$ in $p_2$ obeh curkov ter s tem izračunaj maso Higgsovega bozona:
-    \begin{equation}
-    m_h = \sqrt{(p_1 + p_2)_{\mu}(p_1 + p_2)^{\mu}} = \sqrt{(E_1 + E_2)^2 - (\mathbf{p}_1 + \mathbf{p}_2)^2}.
-    \end{equation}
-    Pri tem uporabi približek $E_{1,2} \approx |\mathbf{p}_{1,2}|$.
-    Izmerjena masa Higgsovega bozona je 125 GeV.    
-
-    \item[3.] Preveri, ali implementiran algoritem $K$-means zadošča infrardeči varnosti, če je uporabljen na prvem dogodku iz datoteke \texttt{h\_bb\_sorted.npy}. To pomeni, da postopoma odstranjuješ delce z najmanjšo transverzalno gibalno količino $p_T$ in spremljaš, kako se rekonstruirana masa Higgsovega bozona spreminja s številom delcev v dogodku.
-
-    \item[4.] Implementiraj algoritem hierarhičnega gručenja in ga preizkusi na prvem dogodku.  
-    Izračunaj maso Higgsovega bozona za vse tri vrednosti parametra $p \in \{-1, 0, 1\}$ in za $R = 6$. Kaj se zgodi, če povečaš ali zmanjšaš $R$? Parameter $R$ sledi lastnostim detektorja oziroma umeritvi metode na dani detektor (v praksi je fiksen).
-    
-    % \item[4.] Implementiraj algoritem hierarhičnega gručenja in ga testiraj na prvem dogodku.
-    % Izračunaj maso Higgsovega bozona za vse tri vrednosti parametra $p = \in \{-1,0,1 \}$ in z $R = 6$. Kaj se zgodi, če povečaš ali zmanjšaš $R$? (Parameter $R$ sledi it detektorja oziroma umeritve metode na dan detektor, v praksi je fiksen)
-\end{enumerate}
-
-Implementiran algoritem hierarhičnega gručenja bo mogoče deloval zelo počasi. V praksi se za gručenje hadronskih curkov uporablja orodje FastJet \cite{fastjet-Cacciari:2011ma, opti-Cacciari:2005hq}, v katerem so algoritmi s $p \in \{-1, 0, 1\}$ optimizirani in implementirani v C++. Na voljo je tudi kot Python paket \texttt{fastjet} \cite{fastjet-python}, ki omogočajo enostavno uporabo optimiziranih algoritmov neposredno iz Python skript. Omenjeno knjižnico lahko uporabiš za preverbo svoje implementacije.
-
-% \subsection*{Knjižnica \texttt{pyjet}}
-
-% Implementiran algoritem hierarhičnega gručenja bo mogoče deloval zelo počasi. V praksi se za gručenje hadronskih curkov uporablja orodje \texttt{fastjet} \cite{fastjet-Cacciari:2011ma, opti-Cacciari:2005hq}, v katerem so algoritmi s $p \in \{-1, 0, 1\}$ optimizirani in implementirani v C++. Na voljo je tudi knjižnica za Python, \texttt{pyjet} \cite{pyjet}, ki omogoča enostavno uporabo optimiziranih algoritmov neposredno iz Python skript. Za uporabo algoritmov je potrebno najprej pretvoriti podatke z naslednjim ukazom:
-
-% \begin{python}
-% from pyjet import DTYPE_PTEPM, cluster
-% import numpy as np
-
-% data = np.load('h_bb_sorted.npy', allow_pickle = True)
-% event = np.array(data[0], dtype=DTYPE_PTEPM) # prvi dogodek
-% \end{python}
-
-% \noindent
-% Podrobnosti so opisane v dokumentaciji knjižnice \cite{pyjet}.
-% Algoritem $k_t$ lahko poženemo z naslednjima ukazoma ($p=1$ za $k_t$ algoritem):
-
-
-% \begin{python}
-% sequence = cluster(event, ep=False, R=0.6, p=1)
-% incl_jets = sequence.inclusive_jets()
-% \end{python}
-
-% \noindent
-% Objekt \pyth{incl_jets} predstavlja seznam inkluzivnih curkov, kar pomeni, da so v obravnavi zajeti vsi delci iz dogodka. 
-% Curki so podani v obliki objekta \pyth{PseudoJet}, s katerim lahko dostopamo, na primer, do energije $j$-tega curka z ukazom \pyth{incl_jets[j].e}, do ene od komponent gibalne količine pa z ukazom \pyth{incl_jets[j].px}.
-
-
-% Za naslednje naloge uporabi algoritme iz knjižnice \pyth{pyjet}, podatke iz datoteke \texttt{h\_bb\_sorted.npy} ter postopek izračuna rekonstruirane mase Higgsovega bozona, kot je opisan v nalogi 2 (2. odstavek).
-
-
-
-% \begin{enumerate}
-% 	\setcounter{enumi}{4}
-%     \item[5.\&6.] Izvedi test infrardeče varnosti za implementirani algoritem in algoritem iz knjižnice \texttt{pyjet} ter ju primerjaj (zadostuje za $p = 1$). Obenem izmeri čas izvajanja obeh algoritmov in primerjaj odvisnost časa izvajanja od števila delcev v logaritemski skali. 5.~naloga je primerjava infrardeče varnosti, medtem ko je 6.~naloga primerjava časa izvajanja.
-
-
-% 	% \item[5.\&6.] Izvedi test infrardeče varnosti za implementiran algoritem in algoritem iz knjižnice 
-%  %    \texttt{pyjet} ter ju primerjaj (dovolj je za $p=1$). Obenem meri čas izvajanja obeh algoritmov in primerjaj odvisnosti časa izvajanja od števila delcev v logaritemski skali. { \color{red} 5. naloga je primerjava infrardeče varnosti, medtem ko je 6. naloga primerjava časa izvajanja.}
-    
-    
-
-% 	\item[7.] Poženi algoritem iz knjižnice \texttt{pyjet} na vseh dogodkih, podanih v datoteki \texttt{h\_bb.npy}, in nariši spekter rekonstruiranih invariantnih mas Higgsovega bozona. Razmisli, kako bi določil maso Higgsovega bozona skupaj s pripadajočo negotovostjo, ter ju izračunaj (zadostuje $p = 1$).
-
-% 	% \item[7.] Poženi algoritem iz knjižnice \texttt{pyjet} na vseh dogodkih, podanih v datoteki \texttt{h\_bb.npy}, in nariši spekter rekonstruiranih invariantnih mas Higgsovega bozona. Razmisli, kako bi določil maso Higgsovega bozona skupaj s pripadajočo negotovostjo, ter ju izračunaj (dovolj je $p=1$).
-
-
-
-% \end{enumerate}
-
-% Če želiš vizualizirati gručenje curkov, kot je to prikazano na sliki \ref{fig:jet_areas}, si lahko pomagaš s primerom \texttt{examples/plot\_jet\_areas.py} iz repozitorija knjižnice \texttt{pyjet} \cite{pyjet}.
-
-
+\newpage
 
 \section*{Označevanje curkov}
-
-\section*{2. del naloge}
 
 \begin{figure}[htb]
 \centering
@@ -349,6 +262,76 @@ Implementiran algoritem hierarhičnega gručenja bo mogoče deloval zelo počasi
 \label{fig:tagging}
 \end{figure}
 
+\section*{1. del naloge: Gru\v cenje}
+
+\begin{enumerate}
+    \item[1.] Implementiraj algoritem $K$-means po postopku, opisanem v razdelku \emph{Algoritem $K$-means} ali predstavljenem na predavanjih. Preizkusi implementacijo na priloženih podatkih v datoteki \texttt{gauss.npy}. Podatki so podani kot polje velikosti $400 \times 2$, ki predstavlja 400 delcev, pri čemer ima vsak delec dva parametra. Parametra sta naključno vzorčena iz dveh Gaussovih porazdelitev.  
+    Iz najdenih gruč določi povprečne vrednosti in standardne odklone obeh Gaussovih porazdelitev.  
+    Primerjaj rezultate z metodo Gaussian Mixture Model (GMM) iz knjižnice \texttt{sklearn} \cite{sklearn-gmm}.
+
+
+    \item[2.] V datoteki \texttt{h\_bb\_sorted.npy} je shranjeno polje dogodkov, pri čemer vsak dogodek predstavlja trk dveh protonov, ob katerem nastane Higgsov bozon, ki razpade na dva kvarka $b$ in $\overline{b}$. Vsak dogodek vsebuje različno število delcev, katerih parametri so podani v obliki Pythonovega tupla $(p_T, \eta, \phi, m)$. Masa $m$ v tej nalogi ni pomembna. Vrednosti so simulirane z upoštevanjem efekta hadronizacije. Upoštevaj, da je geometrija cilindrična in da gručenje poteka v ravnini $(\eta, \phi)$ s periodičnimi robnimi pogoji za $\phi$.
+    
+    Uporabi implementiran algoritem $K$-means na prvem dogodku iz datoteke \texttt{h\_bb\_sorted.npy} za različno število centroidov $K$. Poišči gruči z največjo transverzalno gibalno količino $p_T$, ki pripadata curkama kvarkov $b$ in $\overline{b}$. Določi četverca gibalnih količin $p_1$ in $p_2$ obeh curkov ter s tem izračunaj maso Higgsovega bozona:
+    \begin{equation}
+    m_h = \sqrt{(p_1 + p_2)_{\mu}(p_1 + p_2)^{\mu}} = \sqrt{(E_1 + E_2)^2 - (\mathbf{p}_1 + \mathbf{p}_2)^2}.
+    \end{equation}
+    Pri tem uporabi približek $E_{1,2} \approx |\mathbf{p}_{1,2}|$.
+    Izmerjena masa Higgsovega bozona je 125 GeV.    
+
+    \item[3.] Preveri, ali implementiran algoritem $K$-means zadošča infrardeči varnosti, če je uporabljen na prvem dogodku iz datoteke \texttt{h\_bb\_sorted.npy}. To pomeni, da postopoma odstranjuješ delce z najmanjšo transverzalno gibalno količino $p_T$ in spremljaš, kako se rekonstruirana masa Higgsovega bozona spreminja s številom delcev v dogodku.
+
+    \item[4.] Implementiraj algoritem hierarhičnega gručenja in ga preizkusi na prvem dogodku.  
+    Izračunaj maso Higgsovega bozona za vse tri vrednosti parametra $p \in \{-1, 0, 1\}$ in za $R = 6$. Kaj se zgodi, če povečaš ali zmanjšaš $R$? Parameter $R$ sledi lastnostim detektorja oziroma umeritvi metode na dani detektor (v praksi je fiksen).
+  
+\end{enumerate}
+
+Implementiran algoritem hierarhičnega gručenja bo mogoče deloval zelo počasi. V praksi se za gručenje hadronskih curkov uporablja orodje FastJet \cite{fastjet-Cacciari:2011ma, opti-Cacciari:2005hq}, v katerem so algoritmi s $p \in \{-1, 0, 1\}$ optimizirani in implementirani v C++. Na voljo je tudi kot Python paket \texttt{fastjet} \cite{fastjet-python}, ki omogočajo enostavno uporabo optimiziranih algoritmov neposredno iz Python skript. Omenjeno knjižnico lahko uporabiš za preverbo svoje implementacije.
+
+\section*{2. del naloge: Označevanje curkov}
+
+\begin{enumerate}
+  \item[1.] Nauči jezikovni model GPT iz vaj na besedilu po lastni izbiri, da se spozna\v s z mehanizmom pozornosti in transformerskimi modeli. Uporabiš lahko Cankarjeve drame, zbirko Tiny Shakespeare \cite{tinyshakespeare} ali poljubno drugo besedilo, na primer iz zbirk podatkov na spletni strani Kaggle \cite{kaggle}.
+
+  Poišči čim boljši model in nastavitve učenja. Spreminjaj velikost modela, dolžino konteksta, delež izpuščanja, hitrost učenja, velikost paketa in število korakov učenja. Spremljaj učno in validacijsko izgubo ter bodi pozoren na prekomerno prilagajanje (ang. \textit{overfitting}): validacijska izguba začne naraščati, čeprav učna še pada. To je še posebej pomembno pri krajših besedilih. V poročilu opiši, kaj si poskusil, kaj je delovalo in kaj ne. Za najboljši model prikaži potek učne in validacijske izgube ter navedi število parametrov in čas učenja.
+
+  Z najboljšim modelom generiraj nekaj zabavnih besedil in jih vključi v poročilo. Preizkusi različna začetna besedila in poglej, kako na rezultat vplivata temperatura in izbira naslednjega znaka le med $k$ najverjetnejšimi znaki (ang. \textit{top-$k$ sampling}).
+
+  \item[2.] Spoznaj podatke JetClass \cite{ParT}. Za vsak razred curkov nariši porazdelitve spremenljivk curka: maso curka po postopku \textit{soft-drop} $m_\mathrm{SD}$, število delcev v curku ter razmerji N-subjettiness $\tau_{21} = \tau_2/\tau_1$ in $\tau_{32} = \tau_3/\tau_2$. Spremenljivka $\tau_N$ je majhna, kadar je curek videti kot $N$ ali manj podcurkov. Kje so vrhovi v porazdelitvah mase in kateremu delcu pripadajo? Kako se razredi razlikujejo po številu podcurkov?
+
+  Nato nauči preprosto usmerjeno nevronsko mrežo (ang. \textit{feed-forward network}), ki curke razvrsti v 10 razredov samo na podlagi spremenljivk curka, na primer $p_T$, mase $m$ in $m_\mathrm{SD}$, števila delcev ter razmerij $\tau_{21}$, $\tau_{32}$ in $\tau_{43}$. Vhodne spremenljivke pred učenjem obdelaj (npr. standardiziraj).
+  
+  Na testni množici za vsak signalni razred $S$ izračunaj AUC (ang. \textit{Area Under the ROC Curve}) za ločevanje od ozadja QCD, pri čemer kot oceno curka uporabi $p_S/(p_S + p_\mathrm{QCD})$, kjer sta $p_S$ in $p_\mathrm{QCD}$ izhoda mreže za razred $S$ in QCD. Nariši tudi matriko zamenjav (ang. \textit{confusion matrix}). Ta model bo osnova (ang. \textit{baseline}), s katero boš v nadaljevanju primerjal transformerski model, ki vidi posamezne delce v curku.
+
+  \item[3.] Nauči transformerski model iz vaj, ki curke razvrsti v 10 razredov na podlagi lastnosti posameznih delcev v curku. Curki imajo različno število delcev, zato jih z ničlami dopolnimo do fiksne dolžine, dodane delce pa z masko izločimo iz pozornosti in povprečenja. V čem se ta model razlikuje od modela GPT iz 1.~točke? Zakaj ne potrebuje pozicijskih vložitev in vzročne maske?
+
+  Začni samo s kinematiko delcev, na primer s smerjo delca glede na os curka ($\Delta\eta$, $\Delta\phi$) ter z logaritmoma njegove transverzalne gibalne količine in energije. Poišči dobre nastavitve modela in učenja, na primer velikost modela, največje število delcev v curku, hitrost učenja in število epoh. Spremljaj učno in validacijsko izgubo. Za najboljši model prikaži njun potek ter navedi število parametrov in čas učenja.
+
+  Nato model z enakimi nastavitvami nauči še dvakrat: najprej kinematiki dodaj naboj in vrsto delca (nabit ali nevtralen hadron, foton, elektron, mion), nato pa še vpadna parametra sledi $d_0$ in $d_z$ ter njuni negotovosti. Na testni množici za vse tri modele izračunaj enake metrike kot v 2.~točki in jih skupaj z osnovnim modelom primerjaj v tabeli. Za nekaj signalnih razredov nariši krivulje ROC vseh modelov na istem grafu. Pri katerih razredih je izboljšava glede na osnovni model največja? Katerim razredom najbolj pomaga vrsta delca in katerim vpadna parametra ter zakaj? Katere razrede tudi najboljši model še vedno pogosto zamenjuje in zakaj?
+
+  \item[4.] Poglej, kaj se je model naučil. Model prilagodi tako, da vrne tudi uteži pozornosti, in jih za nekaj curkov kvarka t (razred Tbqq) nariši kot matriko, podobno kot pri jezikovnem modelu na vajah. Upoštevaj samo prave delce, brez dodanih ničel. Uteži nariši še v ravnini $(\Delta\eta, \Delta\phi)$, na primer tako, da za izbran delec (npr.\ tistega z največjim $p_T$) z barvo ali velikostjo točk prikažeš, koliko pozornosti nameni ostalim delcem. Ali posamezne glave pozornosti prepoznajo tri podcurke? Kako se slike razlikujejo med plastmi modela in v primerjavi s curki QCD?
+
+  \item[5.] \textit{(Dodatno)} Transformer iz 3.~točke vidi samo delce, ne pa tudi spremenljivk celotnega curka, ki si jih uporabil v 2.~točki (npr.\ $m_\mathrm{SD}$ in $\tau_{32}$). Razmisli, kako bi jih lahko dodal v model: na primer kot dodatne lastnosti vsakega delca, kot dodaten žeton (ang.\ \textit{token}) curka, ki sodeluje pri pozornosti, ali tako, da jih po povprečenju čez delce pripneš vektorju curka pred glavo za napovedovanje razredov. Izberi en način, ga implementiraj in rezultate primerjaj z modelom iz 3.~točke. Ali se rezultati izboljšajo in pri katerih razredih?
+
+  \item[6.] \textit{(Dodatno)} Curke prikaži v latentnem prostoru modela. Za nekaj tisoč curkov iz testne množice shrani vložitev curka, to je vektor po povprečenju čez delce tik pred glavo za napovedovanje razredov. Vložitve z metodo PCA ali t-SNE \cite{tsne} preslikaj v dve dimenziji in jih nariši, obarvane glede na razred curka. Kateri razredi tvorijo ločene gruče in kateri se prekrivajo? Ali se to ujema z matriko zamenjav iz 3.~točke?
+
+  \item[7.] \textit{(Dodatno)} Model Particle Transformer (ParT) \cite{ParT} pozornost med delci dopolni z lastnostmi parov delcev. Za vsak par delcev $a$ in $b$ s četverci gibalne količine $p_a = (E_a, \mathbf{p}_a)$ in $p_b = (E_b, \mathbf{p}_b)$ izračuna
+  \begin{equation}
+  \begin{aligned}
+  \Delta &= \sqrt{(y_a - y_b)^2 + (\phi_a - \phi_b)^2}, \\
+  k_T &= \min(p_{T,a}, p_{T,b})\,\Delta, \\
+  z &= \frac{\min(p_{T,a}, p_{T,b})}{p_{T,a} + p_{T,b}}, \\
+  m^2 &= (E_a + E_b)^2 - \|\mathbf{p}_a + \mathbf{p}_b\|^2,
+  \end{aligned}
+  \end{equation}
+  kjer je $y$ rapidnost. Ker imajo te količine dolge repe, uporabi njihove logaritme $\ln\Delta$, $\ln k_T$, $\ln z$ in $\ln m^2$. Majhna nevronska mreža, uporabljena na vsakem paru posebej, jih preslika v matriko $U$ z eno vrednostjo za vsak par delcev in vsako glavo pozornosti. Matrika $U$ se v vseh plasteh prišteje utežem pozornosti pred funkcijo softmax:
+  \begin{equation}
+  \mathrm{softmax}\left(\frac{QK^T}{\sqrt{d_k}} + U\right) V,
+  \end{equation}
+  kjer je $d_k$ dimenzija ključev. Preberi članek in na enak način dopolni svoj model iz 3.~točke. Četverce delcev izračunaj iz $p_T$, $\eta$, $\phi$ in $E$, pri čemer pazi na periodičnost kota $\phi$ in na logaritme ničel, npr.\ na diagonali matrike in pri dodanih delcih. Rezultate primerjaj z modelom iz 3.~točke. Zakaj lastnosti parov pomagajo, čeprav so izračunane iz istih četvercev kot lastnosti posameznih delcev? Kak\v sna je \v casovna zahtevnost modela z lastnostmi parov glede na model iz 3.~točke?
+\end{enumerate}
+
+
 \newpage
 
 \begin{thebibliography}{10}
@@ -376,6 +359,12 @@ M.~Cacciari, G.~P. Salam, ``Dispelling the $N^{3}$ myth for the $k_t$ jet-finder
 Scikit-HEP, \texttt{fastjet}: FastJet paket za Python in Awkward Array, \url{https://github.com/scikit-hep/fastjet}, dokumentacija: \url{https://fastjet.readthedocs.io/en/latest/}.
 \bibitem{ParT}
 H.~Qu, C.~Li, S.~Qian, ``Particle Transformer for Jet Tagging'', Proceedings of the 39th International Conference on Machine Learning (ICML), PMLR 162 (2022) 18281--18292, \href{https://arxiv.org/abs/2202.03772}{arXiv:2202.03772}.
+\bibitem{tinyshakespeare}
+A.~Karpathy, \texttt{char-rnn}, zbirka Tiny Shakespeare, \url{https://github.com/karpathy/char-rnn}.
+\bibitem{kaggle}
+Kaggle, zbirke podatkov, \url{https://www.kaggle.com/datasets}.
+\bibitem{tsne}
+L.~van der Maaten, G.~Hinton, ``Visualizing Data using t-SNE'', Journal of Machine Learning Research 9 (2008) 2579--2605.
 
 \end{thebibliography}
 

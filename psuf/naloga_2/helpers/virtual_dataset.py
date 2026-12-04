@@ -53,10 +53,13 @@ def make_virtual_dataset(file_names: Iterable[str | os.PathLike], vds_path: str 
         e_start += n_e
         p_start += n_p
 
-    with h5py.File(vds_path, "w") as f:
+    tmp_path = os.path.join(vds_dir, f".{os.path.basename(vds_path)}.tmp")
+    with h5py.File(tmp_path, "w") as f:
         f.create_virtual_dataset("events", events_layout)
         f.create_virtual_dataset("part", part_layout)
         f["part_culens"] = np.concatenate(offsets)
         f["metadata"] = metadata
+
+    os.replace(tmp_path, vds_path)
 
     return vds_path

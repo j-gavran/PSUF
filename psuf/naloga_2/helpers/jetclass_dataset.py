@@ -1,5 +1,6 @@
 import json
 import os
+from collections.abc import Callable
 from typing import Any
 
 import h5py
@@ -7,6 +8,13 @@ import hdf5plugin  # noqa: F401, registers the lz4 filter
 import numpy as np
 import torch
 from torch.utils.data import Dataset
+
+PREPROCESS: dict[str, Callable[[np.ndarray], np.ndarray]] = {
+    "part_d0": np.tanh,
+    "part_dz": np.tanh,
+    "part_d0_err": lambda v: np.clip(v, 0.0, 1.0),
+    "part_dz_err": lambda v: np.clip(v, 0.0, 1.0),
+}
 
 
 class JetClassDataset(Dataset):
@@ -20,6 +28,8 @@ class JetClassDataset(Dataset):
         Particle features to return.
     max_len : int, optional
         Number of particles per jet. Jets with more are cut, jets with fewer are zero-padded, by default 40.
+    preprocess : bool, optional
+        Apply the transforms from PREPROCESS to the real particles (padding stays 0), by default True.
 
     Attributes
     ----------
@@ -32,10 +42,17 @@ class JetClassDataset(Dataset):
 
     """
 
-    def __init__(self, vds_path: str | os.PathLike, features: list[str], max_len: int = 40) -> None:
+    def __init__(
+        self,
+        vds_path: str | os.PathLike,
+        features: list[str],
+        max_len: int = 40,
+        preprocess: bool = True,
+    ) -> None:
         self.vds_path = vds_path
         self.features = features
         self.max_len = max_len
+        self.preprocess = preprocess
 
         with h5py.File(vds_path, "r") as f:
             self.offsets: np.ndarray = f["part_culens"][:]  # small, kept in RAM for indexing
@@ -58,7 +75,10 @@ class JetClassDataset(Dataset):
 
         x = np.zeros((self.max_len, len(self.features)), dtype=np.float32)
         for j, name in enumerate(self.features):
-            x[:n, j] = part[name]
+            values = part[name]
+            if self.preprocess and name in PREPROCESS:
+                values = PREPROCESS[name](values)
+            x[:n, j] = values
 
         mask = np.arange(self.max_len) < n
         return torch.from_numpy(x), torch.from_numpy(mask), int(self.y[i])
