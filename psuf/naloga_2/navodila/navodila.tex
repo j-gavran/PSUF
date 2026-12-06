@@ -4,7 +4,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5ex}
 \setlength{\emergencystretch}{1em}
-\pagestyle{empty}
+\pagestyle{plain}
 
 \usepackage[pdftex]{graphicx}
 \graphicspath{{figs/}}
@@ -13,6 +13,7 @@
 \usepackage{amsmath}
 \usepackage{amsfonts}
 \usepackage{amssymb}
+\usepackage{float}
 \usepackage[usenames]{color}
 \usepackage[slovene]{babel}
 \usepackage[utf8]{inputenc}
@@ -49,7 +50,7 @@ Pri visoko-energijskih trkih med osnovnimi delci nastane veliko število delcev 
 
 Danes je znano, da hadroni niso osnovni delci, temveč so sestavljeni iz kvarkov, ki jih veže močna interakcija. Standardni model je teorija osnovnih delcev, katere del je tudi kvantna kromodinamika (QCD, \textit{quantum chromodynamics}), ki opisuje močno interakcijo. Standardni model opisuje spekter osnovnih delcev in dinamiko med njimi, ne pa tudi eksplicitno vezanih stanj. To vodi do pomembnega vprašanja: kako povezati kvarkovska končna stanja s hadroni, ki jih zaznamo v eksperimentih? Prostih kvarkov namreč ni mogoče zaznati, saj se zaradi narave močne interakcije hitro vežejo v hadrone.
 
-Poleg tega močna interakcija povzroči tudi sevanje gluonov - prenašalcev močne interakcije - iz kvarkov. Ti gluoni nato lahko tvorijo nove kvarke ali pa se vežejo v hadrone. Ta proces se lahko večkrat ponovi, kar v končnem stanju privede do velikega števila hadronov (hadronizacija), ki izvirajo iz nekaj kvarkov nastalih v osnovni interakciji, glej sliko \ref{fig:hadronization}. Hadroni so pogosto zelo kolimirani, kar pomeni, da je mogoče ločiti skupine hadronov, ki izvirajo iz enega kvarka, od drugih. Te skupine hadronov imenujemo hadronski curki (\textit{hadronic jets}).
+Poleg tega močna interakcija povzroči tudi sevanje gluonov - prenašalcev močne interakcije - iz kvarkov. Ti gluoni nato lahko tvorijo nove kvarke ali pa se vežejo v hadrone. Ta proces se lahko večkrat ponovi, kar v končnem stanju privede do velikega števila hadronov (hadronizacija), ki izvirajo iz nekaj kvarkov nastalih v osnovni interakciji, glej sliko \ref{fig:hadronization}. Hadroni so pogosto zelo kolimirani, kar pomeni, da je mogoče ločiti skupine hadronov, ki izvirajo iz enega kvarka, od drugih. Te skupine hadronov imenujemo hadronski curki (ang. \textit{hadronic jets}).
 
 Transformacija od kvarkov do končnih hadronskih curkov ne spremeni signifikantno informacij o energiji in gibalni količini, kar pomeni, da curke lahko uporabimo za študijo procesov v fiziki osnovnih delcev ter primerjavo s teorijo, četudi ta govori v jeziku kvarkov \cite{jetsSeymour:1995gq, jetbook}.
 
@@ -162,104 +163,74 @@ Z izbiro parametra $p \in \{-1, 0, 1\}$ (ki nastopa zgolj v eksponentu) reproduc
 
 \section*{Označevanje curkov}
 
+Z gručenjem delce združimo v curke in jim določimo četverce gibalne količine, ne izvemo pa, iz katerega delca je posamezen curek nastal. Določanju izvora curka iz delcev, ki ga sestavljajo, pravimo označevanje curkov (ang. \textit{jet tagging}). To je eno ključnih orodij analiz na trkalniku LHC, na primer pri meritvah lastnosti Higgsovega bozona in pri iskanju nove fizike.
+
+Težki delci, kot so kvark $t$, bozona $W$ in $Z$ ter Higgsov bozon $H$, razpadejo skoraj takoj po nastanku, pogosto v kvarke. Če ima težki delec majhno gibalno količino, razpadni produkti odletijo v različne smeri in jih rekonstruiramo kot ločene curke, tako kot kvarka $b$ in $\overline{b}$ v 1.~delu naloge. Pri veliki transverzalni gibalni količini (ang. \textit{boosted}) pa so razpadni produkti kolimirani. Če delec z maso $m$ in transverzalno gibalno količino $p_T$ razpade v dva kvarka, je razdalja med njima v ravnini $(\eta, \phi)$ približno
+\begin{equation}
+\Delta R = \sqrt{(\Delta\eta)^2 + (\Delta\phi)^2} \approx \frac{2m}{p_T},
+\end{equation}
+kar za Higgsov bozon s $p_T = 500$~GeV znaša le $\Delta R \approx 0.5$. Vsi razpadni produkti zato končajo v enem samem curku velikega polmera ($R = 0.8$), kot prikazuje slika~\ref{fig:tagging}.
+
 \begin{figure}[htb]
-\centering
-\begin{tikzpicture}[
-    font=\footnotesize,
-    naslov/.style={font=\small\bfseries, anchor=south},
-    opis/.style={anchor=north, align=center},
-    sled/.style={line width=0.6pt, black!80},
-    bsled/.style={line width=0.6pt, bcol},
-    nevtr/.style={line width=0.6pt, neucol, dashed},
-    tok/.style={-{Stealth[length=3mm,width=2.6mm]}, line width=1.4pt, black!50},
-  ]
-  % ---------- 1. Curek ----------
-  \begin{scope}
-    \fill[jetcol!10] (0,0) -- (3.2,1.25) arc[start angle=90, end angle=-90, x radius=0.28, y radius=1.25] -- cycle;
-    \draw[jetcol!60] (0,0) -- (3.2,1.25) (0,0) -- (3.2,-1.25);
-    \draw[jetcol!60] (3.2,0) ellipse[x radius=0.28, y radius=1.25];
-    % sledi iz primarnega verteksa
-    \draw[sled] (0,0) to[bend left=6] (3.1,1.0);
-    \draw[sled] (0,0) to[bend right=6] (3.2,-0.6);
-    \draw[nevtr] (0,0) -- (3.05,-1.05);
-    \draw[nevtr] (0,0) -- (3.05,0.72);
-    % hadron B in sekundarni verteks
-    \draw[bcol, line width=1.1pt, densely dashed] (0,0) -- (1.4,0.08);
-    \draw[bsled] (1.4,0.08) to[bend left=5] (3.3,0.65);
-    \draw[bsled] (1.4,0.08) to[bend right=4] (3.35,0.0);
-    \draw[bsled] (1.4,0.08) to[bend right=6] (3.25,-0.35);
-    \foreach \p in {(3.1,1.0),(3.2,-0.6)} \fill[black!80] \p circle (1.2pt);
-    \foreach \p in {(3.05,-1.05),(3.05,0.72)} \fill[neucol] \p circle (1.2pt);
-    \foreach \p in {(3.3,0.65),(3.35,0.0),(3.25,-0.35)} \fill[bcol] \p circle (1.2pt);
-    \fill (0,0) circle (1.8pt);
-    \fill[bcol] (1.4,0.08) circle (1.8pt);
-    \node[left] at (-0.05,0) {PV};
-    \node[bcol] (sv) at (1.55,-0.95) {SV};
-    \draw[bcol, thin] (sv.north) -- (1.4,0.0);
-    \node[bcol] (bh) at (0.45,0.95) {hadron $B$};
-    \draw[bcol, thin] (bh.south) -- (0.7,0.07);
-    \node[naslov] at (1.6,1.6) {1.~Curek};
-    \node[opis] at (1.6,-1.6) {curek kvarka $b$};
-  \end{scope}
+	\centering
+	\includegraphics[width=0.8\linewidth]{tagging_sl}
+	\caption{Označevanje curkov na trkalniku LHC. Pri trku protonov nastane veliko delcev, ki jih detektor zazna v ravnini $(\eta, \phi)$ (levo). Delce združimo v curke in vsak curek predstavimo kot množico delcev v ravnini $(\Delta\eta, \Delta\phi)$ glede na os curka (sredina). Nato določimo, iz katerega delca curek izvira, npr.\ iz Higgsovega bozona $H$, bozonov $W$ in $Z$ ali kvarka $t$ (desno). Prirejeno iz \cite{ParT}.}
+	\label{fig:tagging}
+\end{figure}
 
-  \draw[tok] (3.65,0) -- (4.45,0);
+Notranja zgradba takega curka (ang. \textit{jet substructure}) nosi sled delca, iz katerega je curek nastal. Curek bozona $W$, ki razpade v par kvarkov, ima na primer dva podcurka in maso blizu mase bozona $W$, curek iz enega samega lahkega kvarka ali gluona pa takšne zgradbe nima. O izvoru curka veliko povedo tudi lastnosti posameznih delcev. Hadroni s kvarkom $b$ ali $c$ živijo dovolj dolgo, da pred razpadom preletijo nekaj milimetrov, zato sledi njihovih razpadnih produktov ne izvirajo iz točke trka. Odmik sledi od točke trka opišemo z vpadnima parametroma (ang. \textit{impact parameters}) $d_0$ v transverzalni ravnini in $d_z$ vzdolž osi žarka (slika~\ref{fig:impact}).
 
-  % ---------- 2. Delci v curku ----------
-  \begin{scope}[xshift=4.65cm]
-    \draw[-{Stealth[length=1.6mm]}, black!70] (0,-1.3) -- (2.8,-1.3) node[below left, inner sep=1pt, yshift=-1pt] {$\Delta\eta$};
-    \draw[-{Stealth[length=1.6mm]}, black!70] (0,-1.3) -- (0,1.35) node[below left, inner sep=1pt, xshift=-1pt] {$\Delta\phi$};
-    \draw[jetcol!60, dashed] (1.4,0) circle (1.1);
-    \draw[jetcol!60] (1.4,0) -- node[above, inner sep=1pt] {$R$} ++(30:1.1);
-    % nevtralni delci
-    \foreach \x/\y/\r in {1.1/0.4/2.0, 2.0/-0.55/1.5, 0.7/-0.15/1.1, 1.5/-0.85/1.0}
-      \fill[neucol] (\x,\y) circle (\r pt);
-    % nabiti delci iz PV
-    \foreach \x/\y/\r in {0.9/0.6/1.6, 1.9/0.65/1.3, 0.95/-0.65/1.2, 1.75/0.95/1.0}
-      \fill[black!80] (\x,\y) circle (\r pt);
-    % delci iz razpada hadrona B
-    \foreach \x/\y/\r in {1.5/0.12/3.2, 1.25/-0.15/2.6, 1.68/-0.28/2.2}
-      \fill[bcol] (\x,\y) circle (\r pt);
-    \node[naslov] at (1.4,1.6) {2.~Delci v curku};
-    \node[opis] at (1.4,-1.6) {$N$ delcev z lastnostmi\\[1pt]$\mathbf{x}_i = (p_T, \Delta\eta, \Delta\phi, q, d_0, \dots)$};
-  \end{scope}
+\begin{figure}[htb]
+	\centering
+	\includegraphics[width=0.85\linewidth]{impact_parameter_sl}
+	\caption{Vpadna parametra sledi. Hadron s kvarkom $b$ (hadron $B$) od točke trka do razpada v sekundarnem verteksu preleti nekaj milimetrov, zato sledi njegovih razpadnih produktov (oranžno) ne kažejo proti točki trka. Če izbrano sled podaljšamo nazaj, je $P$ točka na njej, ki je v transverzalni ravnini najbližje točki trka. Vpadni parameter $d_0$ je razdalja med točko trka in točko $P$ v transverzalni ravnini (a), $d_z$ pa vzdolž osi žarka (b).}
+	\label{fig:impact}
+\end{figure}
 
-  \draw[tok] (7.65,0) -- (8.45,0);
+Označevanje curkov je klasifikacijski problem: curku želimo pripisati enega od vnaprej določenih razredov. Tradicionalni pristop temelji na fizikalno motiviranih spremenljivkah, ki curek opišejo kot celoto. Takšni sta masa curka po postopku \textit{soft-drop} $m_\mathrm{SD}$ \cite{softdrop}, pri katerem iz curka odstranimo mehko sevanje pod velikimi koti, in N-subjettiness $\tau_N$ \cite{nsubjettiness}, ki meri, kako dobro lahko curek opišemo z $N$ podcurki. S tem curek z nekaj deset delci stisnemo v peščico števil in del informacije izgubimo. Sodobni pristopi zato nevronski mreži podajo kar vse delce v curku kot neurejeno množico, oblak delcev (ang. \textit{particle cloud} \cite{ParticleNet}). Med najuspešnejšimi so transformerski modeli, kot je Particle Transformer (ParT) \cite{ParT}.
 
-  % ---------- 3. Klasifikator ----------
-  \begin{scope}[xshift=8.65cm]
-    \draw[rounded corners=4pt, fill=jetcol!6, draw=jetcol!60] (0,-1.3) rectangle (2.6,1.3);
-    \foreach \i/\y in {1/-0.9,2/-0.3,3/0.3,4/0.9} \coordinate (a\i) at (0.5,\y);
-    \foreach \i/\y in {1/-1.0,2/-0.5,3/0,4/0.5,5/1.0} \coordinate (b\i) at (1.3,\y);
-    \foreach \i/\y in {1/-0.6,2/0,3/0.6} \coordinate (c\i) at (2.1,\y);
-    \foreach \i in {1,...,4} \foreach \j in {1,...,5} \draw[gray!55, line width=0.3pt] (a\i) -- (b\j);
-    \foreach \i in {1,...,5} \foreach \j in {1,...,3} \draw[gray!55, line width=0.3pt] (b\i) -- (c\j);
-    \foreach \p in {a1,a2,a3,a4,b1,b2,b3,b4,b5,c1,c2}
-      \filldraw[fill=white, draw=jetcol, line width=0.6pt] (\p) circle (0.11);
-    \filldraw[fill=bcol, draw=bcol, line width=0.6pt] (c3) circle (0.11);
-    \node[naslov] at (1.3,1.6) {3.~Klasifikator};
-    \node[opis] at (1.3,-1.6) {nevronska mreža $f_\theta$\\[1pt]};
-  \end{scope}
+V nalogi bomo uporabili zbirko podatkov JetClass \cite{ParT}, ki vsebuje simulirane curke, razvrščene v 10 razredov (tabela~\ref{tab:jetclass}): ozadje QCD in devet signalnih razredov, pri katerih curek izvira iz kvarka $t$ ali bozonov $W$, $Z$ in $H$. Curki so rekonstruirani z algoritmom anti-$k_t$ s parametrom $R = 0.8$ ter imajo $500~\mathrm{GeV} < p_T < 1000~\mathrm{GeV}$ in $|\eta| < 2$. Za vsak curek so podane spremenljivke curka (npr.\ $p_T$, masa, $m_\mathrm{SD}$ in $\tau_N$), za vsak delec v njem pa kinematika, naboj, vrsta delca ter vpadna parametra sledi z negotovostma. Vse spremenljivke so opisane v dodatku (tabeli~\ref{tab:jet-vars} in~\ref{tab:part-vars}).
 
-  \draw[tok] (11.4,0) -- (12.15,0);
+\begin{table}[htb]
+	\centering
+	\begin{tabular}{ll@{\hspace{1.2cm}}ll}
+		\hline
+		Razred & Izvor curka & Razred & Izvor curka \\
+		\hline
+		QCD & lahki kvark ali gluon (ozadje) & Hqql & $H \to WW^* \to q\overline{q}'\ell\nu$ \\
+		Hbb & $H \to b\overline{b}$ & Zqq & $Z \to q\overline{q}$ \\
+		Hcc & $H \to c\overline{c}$ & Wqq & $W \to q\overline{q}'$ \\
+		Hgg & $H \to gg$ & Tbqq & $t \to bW \to bq\overline{q}'$ \\
+		H4q & $H \to WW^* \to 4q$ & Tbl & $t \to bW \to b\ell\nu$ \\
+		\hline
+	\end{tabular}
+	\caption{Razredi curkov v zbirki podatkov JetClass \cite{ParT}. Oznaka $q$ pomeni kvark, $\ell$ nabit lepton in $\nu$ nevtrino.}
+	\label{tab:jetclass}
+\end{table}
 
-  % ---------- 4. Verjetnosti razredov ----------
-  \begin{scope}[xshift=12.3cm]
-    \fill[bcol] (1.0,0.52) rectangle ++(1.8,0.36);
-    \fill[gray!55] (1.0,-0.18) rectangle ++(0.20,0.36);
-    \fill[gray!55] (1.0,-0.88) rectangle ++(0.11,0.36);
-    \draw[black!70] (1.0,-1.15) -- (1.0,1.15);
-    \node[left] at (1.0,0.7) {$b$};
-    \node[left] at (1.0,0.0) {$c$};
-    \node[left] at (1.0,-0.7) {$u,d,s,g$};
-    \node[right, bcol] at (2.8,0.7) {$0{,}86$};
-    \node[right] at (1.20,0.0) {$0{,}09$};
-    \node[right] at (1.11,-0.7) {$0{,}05$};
-    \node[naslov] at (1.75,1.6) {4.~Verjetnosti razredov};
-    \node[opis, bcol] at (1.75,-1.6) {$\Rightarrow$ označen kot\\[1pt]curek $b$};
-  \end{scope}
-\end{tikzpicture}
-\caption{Shematski prikaz označevanja curkov. (1)~V curku kvarka $b$ hadron $B$ preleti nekaj milimetrov, preden razpade v sekundarnem verteksu (SV), ki je premaknjen od primarnega verteksa (PV) trka. Polne črte so sledi nabitih delcev (ukrivljene v magnetnem polju), črtkane pa nevtralni delci. (2)~Curek predstavimo kot neurejeno množico (oblak) $N$ delcev v ravnini $(\Delta\eta, \Delta\phi)$ glede na os curka. Velikost točke ustreza $p_T$ delca, krožnica pa radiju curka $R$. Vsak delec opišemo z vektorjem lastnosti $\mathbf{x}_i$, npr.\ z nabojem $q$ in vpadnim parametrom sledi $d_0$. (3)~Klasifikator, npr.\ nevronska mreža, (4)~vrne verjetnosti $p_k$, da curek izvira iz razreda $k$, pri čemer velja $\sum_k p_k = 1$. Curek označimo z najverjetnejšim razredom.}
-\label{fig:tagging}
+\subsection*{Transformerji}
+
+Transformer \cite{transformer} je arhitektura nevronske mreže, ki je bila razvita za obdelavo besedil, danes pa se uporablja na skoraj vseh področjih strojnega učenja. Njen vhod je zaporedje ali množica osnovnih enot, ki jim pravimo žetoni (ang. \textit{tokens}). Pri jezikovnih modelih so žetoni znaki ali deli besed, pri označevanju curkov pa delci v curku. Vsak žeton najprej preslikamo v vektor dimenzije $d$, ki ga imenujemo vložitev (ang. \textit{embedding}). Vložitve $N$ žetonov so vrstice matrike $X \in \mathbb{R}^{N \times d}$. Pregleden uvod v transformerje je na voljo v \cite{serret}.
+
+Osrednji del transformerja je samopozornost (ang. \textit{self-attention}), s katero si žetoni izmenjujejo informacije. Iz matrike $X$ s tremi naučenimi linearnimi preslikavami izračunamo poizvedbe $Q = XW_Q$, ključe $K = XW_K$ in vrednosti $V = XW_V$ (ang. \textit{queries}, \textit{keys}, \textit{values}), nato pa
+\begin{equation}
+\mathrm{pozornost}(Q, K, V) = \mathrm{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V,
+\end{equation}
+kjer je $d_k$ dimenzija ključev. Element $(i, j)$ matrike $QK^T$ je skalarni produkt poizvedbe žetona $i$ in ključa žetona $j$ ter pove, kako pomemben je žeton $j$ za žeton $i$. Funkcija softmax vsako vrstico te matrike pretvori v uteži pozornosti, ki so pozitivne in se seštejejo v 1. Nova predstavitev žetona $i$ je tako utežena vsota vrednosti vseh žetonov. Pri večglavi pozornosti (ang. \textit{multi-head attention}) postopek vzporedno izvedemo z več različnimi nabori preslikav, ki jim pravimo glave. Njihove izhode združimo in še enkrat linearno preslikamo. Vsaka glava se tako lahko nauči drugačnih povezav med žetoni.
+
+Transformer je sestavljen iz $N_L$ zaporednih blokov. V vsakem bloku večglavi pozornosti (MHA) sledi usmerjena nevronska mreža (FFN, ang. \textit{feed-forward network}), ki vsak žeton obdela posebej:
+\begin{equation}
+X' = X + \mathrm{MHA}\big(\mathrm{LN}(X)\big), \qquad X'' = X' + \mathrm{FFN}\big(\mathrm{LN}(X')\big).
+\end{equation}
+Tu je LN normalizacija plasti (ang. \textit{layer normalization}), prištevanje vhoda k izhodu pa rezidualna povezava (ang. \textit{residual connection}). Obe olajšata učenje globokih mrež.
+
+Jezikovni model GPT, ki ga spoznamo na vajah, je transformer, ki napoveduje naslednji žeton v besedilu. Pri označevanju curkov potrebujemo eno samo napoved za celoten curek, zato uporabimo transformerski kodirnik (ang. \textit{encoder}), prikazan na sliki~\ref{fig:transformer}. Žetoni so delci v curku. Vektor lastnosti vsakega delca, na primer $(\Delta\eta, \Delta\phi, \ln p_T, \ln E)$, z linearno plastjo preslikamo v vložitev. Po $N_L$ blokih in končni normalizaciji plasti vektorje vseh delcev povprečimo v en sam vektor curka. Glava za napovedovanje razredov iz njega z linearno plastjo izračuna po eno vrednost $z_k$ (logit) za vsak razred $k$, funkcija softmax pa logite pretvori v verjetnosti razredov $p_k = e^{z_k} / \sum_j e^{z_j}$, ki se seštejejo v 1. Curku pripišemo razred z največjo verjetnostjo. Model učimo s križno entropijo (ang. \textit{cross-entropy}). Model iz vaj vrne logite $z_k$, funkcija softmax pa je vključena v funkcijo izgube, zato jo je treba pri računanju verjetnosti $p_k$ uporabiti posebej.
+
+\begin{figure}[htb]
+	\centering
+	\includegraphics[width=\linewidth]{transformer_sl}
+	\caption{Transformerski model za označevanje curkov. Lastnosti delcev preslikamo v vložitve $E_0$, ki jih obdela $N_L$ zaporednih blokov z večglavo pozornostjo in usmerjeno nevronsko mrežo. Znak $\oplus$ označuje seštevanje pri rezidualni povezavi. Izhod zadnjega bloka normaliziramo in povprečimo čez delce, glava za napovedovanje razredov pa iz dobljenega vektorja curka izračuna verjetnosti razredov. Prirejeno iz \cite{serret}.}
+	\label{fig:transformer}
 \end{figure}
 
 \section*{1. del naloge: Gru\v cenje}
@@ -297,13 +268,13 @@ Implementiran algoritem hierarhičnega gručenja bo mogoče deloval zelo počasi
 
   Z najboljšim modelom generiraj nekaj zabavnih besedil in jih vključi v poročilo. Preizkusi različna začetna besedila in poglej, kako na rezultat vplivata temperatura in izbira naslednjega znaka le med $k$ najverjetnejšimi znaki (ang. \textit{top-$k$ sampling}).
 
-  \item[2.] Spoznaj podatke JetClass \cite{ParT}. Za vsak razred curkov nariši porazdelitve spremenljivk curka: maso curka po postopku \textit{soft-drop} $m_\mathrm{SD}$, število delcev v curku ter razmerji N-subjettiness $\tau_{21} = \tau_2/\tau_1$ in $\tau_{32} = \tau_3/\tau_2$. Spremenljivka $\tau_N$ je majhna, kadar je curek videti kot $N$ ali manj podcurkov. Kje so vrhovi v porazdelitvah mase in kateremu delcu pripadajo? Kako se razredi razlikujejo po številu podcurkov?
+  \item[2.] Spoznaj podatke JetClass \cite{ParT}. Za vsak razred curkov (tabela~\ref{tab:jetclass}) nariši porazdelitve spremenljivk curka (tabela~\ref{tab:jet-vars}): maso curka po postopku \textit{soft-drop} $m_\mathrm{SD}$, število delcev v curku ter razmerji N-subjettiness $\tau_{21} = \tau_2/\tau_1$ in $\tau_{32} = \tau_3/\tau_2$. Spremenljivka $\tau_N$ je majhna, kadar je curek videti kot $N$ ali manj podcurkov. Kje so vrhovi v porazdelitvah mase in kateremu delcu pripadajo? Kako se razredi razlikujejo po številu podcurkov?
 
-  Nato nauči preprosto usmerjeno nevronsko mrežo (ang. \textit{feed-forward network}), ki curke razvrsti v 10 razredov samo na podlagi spremenljivk curka, na primer $p_T$, mase $m$ in $m_\mathrm{SD}$, števila delcev ter razmerij $\tau_{21}$, $\tau_{32}$ in $\tau_{43}$. Vhodne spremenljivke pred učenjem obdelaj (npr. standardiziraj).
+  Nato nauči preprosto usmerjeno nevronsko mrežo (ang. \textit{feed-forward network}), ki curke razvrsti v 10 razredov samo na podlagi spremenljivk curka iz tabele~\ref{tab:jet-vars}, na primer $p_T$, mase $m$ in $m_\mathrm{SD}$, števila delcev ter razmerij $\tau_{21}$, $\tau_{32}$ in $\tau_{43}$. Vhodne spremenljivke pred učenjem obdelaj (npr. standardiziraj).
   
   Na testni množici za vsak signalni razred $S$ izračunaj AUC (ang. \textit{Area Under the ROC Curve}) za ločevanje od ozadja QCD, pri čemer kot oceno curka uporabi $p_S/(p_S + p_\mathrm{QCD})$, kjer sta $p_S$ in $p_\mathrm{QCD}$ izhoda mreže za razred $S$ in QCD. Nariši tudi matriko zamenjav (ang. \textit{confusion matrix}). Ta model bo osnova (ang. \textit{baseline}), s katero boš v nadaljevanju primerjal transformerski model, ki vidi posamezne delce v curku.
 
-  \item[3.] Nauči transformerski model iz vaj, ki curke razvrsti v 10 razredov na podlagi lastnosti posameznih delcev v curku. Curki imajo različno število delcev, zato jih z ničlami dopolnimo do fiksne dolžine, dodane delce pa z masko izločimo iz pozornosti in povprečenja. V čem se ta model razlikuje od modela GPT iz 1.~točke? Zakaj ne potrebuje pozicijskih vložitev in vzročne maske?
+  \item[3.] Nauči transformerski model iz vaj, ki curke razvrsti v 10 razredov na podlagi lastnosti posameznih delcev v curku (tabela~\ref{tab:part-vars}). Curki imajo različno število delcev, zato jih z ničlami dopolnimo do fiksne dolžine, dodane delce pa z masko izločimo iz pozornosti in povprečenja. V čem se ta model razlikuje od modela GPT iz 1.~točke? Zakaj ne potrebuje pozicijskih vložitev in vzročne maske?
 
   Začni samo s kinematiko delcev, na primer s smerjo delca glede na os curka ($\Delta\eta$, $\Delta\phi$) ter z logaritmoma njegove transverzalne gibalne količine in energije. Poišči dobre nastavitve modela in učenja, na primer velikost modela, največje število delcev v curku, hitrost učenja in število epoh. Spremljaj učno in validacijsko izgubo. Za najboljši model prikaži njun potek ter navedi število parametrov in čas učenja.
 
@@ -311,9 +282,9 @@ Implementiran algoritem hierarhičnega gručenja bo mogoče deloval zelo počasi
 
   \item[4.] Poglej, kaj se je model naučil. Model prilagodi tako, da vrne tudi uteži pozornosti, in jih za nekaj curkov kvarka t (razred Tbqq) nariši kot matriko, podobno kot pri jezikovnem modelu na vajah. Upoštevaj samo prave delce, brez dodanih ničel. Uteži nariši še v ravnini $(\Delta\eta, \Delta\phi)$, na primer tako, da za izbran delec (npr.\ tistega z največjim $p_T$) z barvo ali velikostjo točk prikažeš, koliko pozornosti nameni ostalim delcem. Ali posamezne glave pozornosti prepoznajo tri podcurke? Kako se slike razlikujejo med plastmi modela in v primerjavi s curki QCD?
 
-  \item[5.] \textit{(Dodatno)} Transformer iz 3.~točke vidi samo delce, ne pa tudi spremenljivk celotnega curka, ki si jih uporabil v 2.~točki (npr.\ $m_\mathrm{SD}$ in $\tau_{32}$). Razmisli, kako bi jih lahko dodal v model: na primer kot dodatne lastnosti vsakega delca, kot dodaten žeton (ang.\ \textit{token}) curka, ki sodeluje pri pozornosti, ali tako, da jih po povprečenju čez delce pripneš vektorju curka pred glavo za napovedovanje razredov. Izberi en način, ga implementiraj in rezultate primerjaj z modelom iz 3.~točke. Ali se rezultati izboljšajo in pri katerih razredih?
+  \item[5.] Transformer iz 3.~točke vidi samo delce, ne pa tudi spremenljivk celotnega curka, ki si jih uporabil v 2.~točki (npr.\ $m_\mathrm{SD}$ in $\tau_{32}$). Razmisli, kako bi jih lahko dodal v model: na primer kot dodatne lastnosti vsakega delca, kot dodaten žeton (ang.\ \textit{token}) curka, ki sodeluje pri pozornosti, ali tako, da jih po povprečenju čez delce pripneš vektorju curka pred glavo za napovedovanje razredov. Izberi en način, ga implementiraj in rezultate primerjaj z modelom iz 3.~točke. Ali se rezultati izboljšajo in pri katerih razredih?
 
-  \item[6.] \textit{(Dodatno)} Curke prikaži v latentnem prostoru modela. Za nekaj tisoč curkov iz testne množice shrani vložitev curka, to je vektor po povprečenju čez delce tik pred glavo za napovedovanje razredov. Vložitve z metodo PCA ali t-SNE \cite{tsne} preslikaj v dve dimenziji in jih nariši, obarvane glede na razred curka. Kateri razredi tvorijo ločene gruče in kateri se prekrivajo? Ali se to ujema z matriko zamenjav iz 3.~točke?
+  \item[6.] Curke prikaži v latentnem prostoru modela. Za nekaj tisoč curkov iz testne množice shrani vložitev curka, to je vektor po povprečenju čez delce tik pred glavo za napovedovanje razredov. Vložitve z metodo PCA ali t-SNE \cite{tsne} preslikaj v dve dimenziji in jih nariši, obarvane glede na razred curka. Kateri razredi tvorijo ločene gruče in kateri se prekrivajo? Ali se to ujema z matriko zamenjav iz 3.~točke?
 
   \item[7.] \textit{(Dodatno)} Model Particle Transformer (ParT) \cite{ParT} pozornost med delci dopolni z lastnostmi parov delcev. Za vsak par delcev $a$ in $b$ s četverci gibalne količine $p_a = (E_a, \mathbf{p}_a)$ in $p_b = (E_b, \mathbf{p}_b)$ izračuna
   \begin{equation}
@@ -331,9 +302,6 @@ Implementiran algoritem hierarhičnega gručenja bo mogoče deloval zelo počasi
   kjer je $d_k$ dimenzija ključev. Preberi članek in na enak način dopolni svoj model iz 3.~točke. Četverce delcev izračunaj iz $p_T$, $\eta$, $\phi$ in $E$, pri čemer pazi na periodičnost kota $\phi$ in na logaritme ničel, npr.\ na diagonali matrike in pri dodanih delcih. Rezultate primerjaj z modelom iz 3.~točke. Zakaj lastnosti parov pomagajo, čeprav so izračunane iz istih četvercev kot lastnosti posameznih delcev? Kak\v sna je \v casovna zahtevnost modela z lastnostmi parov glede na model iz 3.~točke?
 \end{enumerate}
 
-
-\newpage
-
 \begin{thebibliography}{10}
 \bibitem{pdg}
 Particle Data Group, pdgLive, \url{https://pdglive.lbl.gov/Viewer.action}.
@@ -349,6 +317,18 @@ S.~D. Ellis, D.~E. Soper, ``Successive combination jet algorithm for hadron coll
 Y.~L. Dokshitzer, G.~Leder, S.~Moretti, B.~Webber, ``Better jet clustering algorithms'', JHEP 08 (1997) 001, \href{https://arxiv.org/abs/hep-ph/9707323}{arXiv:hep-ph/9707323}.
 \bibitem{antikt-Cacciari:2008gp}
 M.~Cacciari, G.~P. Salam, G.~Soyez, ``The anti-$k_t$ jet clustering algorithm'', JHEP 04 (2008) 063, \href{https://arxiv.org/abs/0802.1189}{arXiv:0802.1189}.
+\bibitem{ParT}
+H.~Qu, C.~Li, S.~Qian, ``Particle Transformer for Jet Tagging'', Proceedings of the 39th International Conference on Machine Learning (ICML), PMLR 162 (2022) 18281--18292, \href{https://arxiv.org/abs/2202.03772}{arXiv:2202.03772}.
+\bibitem{softdrop}
+A.~J. Larkoski, S.~Marzani, G.~Soyez, J.~Thaler, ``Soft Drop'', JHEP 05 (2014) 146, \href{https://arxiv.org/abs/1402.2657}{arXiv:1402.2657}.
+\bibitem{nsubjettiness}
+J.~Thaler, K.~Van Tilburg, ``Identifying Boosted Objects with N-subjettiness'', JHEP 03 (2011) 015, \href{https://arxiv.org/abs/1011.2268}{arXiv:1011.2268}.
+\bibitem{ParticleNet}
+H.~Qu, L.~Gouskos, ``ParticleNet: Jet Tagging via Particle Clouds'', Phys. Rev. D 101 (2020) 056019, \href{https://arxiv.org/abs/1902.08570}{arXiv:1902.08570}.
+\bibitem{transformer}
+A.~Vaswani \emph{et al.}, ``Attention Is All You Need'', Advances in Neural Information Processing Systems 30 (2017), \href{https://arxiv.org/abs/1706.03762}{arXiv:1706.03762}.
+\bibitem{serret}
+M.~F. Serret, ``Understanding Transformers and Attention Mechanisms: An Introduction for Applied Mathematicians'' (2026), \href{https://arxiv.org/abs/2604.00965}{arXiv:2604.00965}.
 \bibitem{sklearn-gmm}
 scikit-learn, dokumentacija razreda \texttt{GaussianMixture}, \url{https://scikit-learn.org/stable/modules/generated/sklearn.mixture.GaussianMixture.html}.
 \bibitem{fastjet-Cacciari:2011ma}
@@ -357,8 +337,6 @@ M.~Cacciari, G.~P. Salam, G.~Soyez, ``FastJet User Manual'', Eur. Phys. J. C 72 
 M.~Cacciari, G.~P. Salam, ``Dispelling the $N^{3}$ myth for the $k_t$ jet-finder'', Phys. Lett. B 641 (2006) 57--61, \href{https://arxiv.org/abs/hep-ph/0512210}{arXiv:hep-ph/0512210}.
 \bibitem{fastjet-python}
 Scikit-HEP, \texttt{fastjet}: FastJet paket za Python in Awkward Array, \url{https://github.com/scikit-hep/fastjet}, dokumentacija: \url{https://fastjet.readthedocs.io/en/latest/}.
-\bibitem{ParT}
-H.~Qu, C.~Li, S.~Qian, ``Particle Transformer for Jet Tagging'', Proceedings of the 39th International Conference on Machine Learning (ICML), PMLR 162 (2022) 18281--18292, \href{https://arxiv.org/abs/2202.03772}{arXiv:2202.03772}.
 \bibitem{tinyshakespeare}
 A.~Karpathy, \texttt{char-rnn}, zbirka Tiny Shakespeare, \url{https://github.com/karpathy/char-rnn}.
 \bibitem{kaggle}
@@ -367,5 +345,68 @@ Kaggle, zbirke podatkov, \url{https://www.kaggle.com/datasets}.
 L.~van der Maaten, G.~Hinton, ``Visualizing Data using t-SNE'', Journal of Machine Learning Research 9 (2008) 2579--2605.
 
 \end{thebibliography}
+
+\section*{Dodatek: Spremenljivke v zbirki podatkov JetClass}
+
+V nalogi uporabljamo samo validacijsko množico zbirke podatkov JetClass s 5 milijoni curkov, pretvorjeno v format HDF5 (približno 13~GB). Vsaka datoteka vsebuje podatkovno zbirko \texttt{events} s spremenljivkami curkov (tabela~\ref{tab:jet-vars}) in podatkovno zbirko \texttt{part} s spremenljivkami delcev v curkih (tabela~\ref{tab:part-vars}). Delci so v vsakem curku urejeni po padajoči transverzalni gibalni količini. Delci curka $i$ so v zbirki \texttt{part} zapisani v vrsticah od \texttt{part\_culens[i]} do \texttt{part\_culens[i+1]}.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{llp{10.2cm}}
+		\hline
+		Spremenljivka & Enota & Opis \\
+		\hline
+		\texttt{jet\_pt} & GeV & transverzalna gibalna količina curka $p_T$ \\
+		\texttt{jet\_eta} & & pseudorapidnost osi curka $\eta$ \\
+		\texttt{jet\_phi} & & azimutni kot osi curka $\phi$ na intervalu $[-\pi, \pi]$ \\
+		\texttt{jet\_energy} & GeV & energija curka $E$ \\
+		\texttt{jet\_mass} & GeV & masa curka $m$, izračunana iz $E$, $p_T$ in $\eta$ curka \\
+		\texttt{jet\_nparticles} & & število delcev v curku \\
+		\texttt{jet\_sdmass} & GeV & masa curka po postopku \textit{soft-drop} $m_\mathrm{SD}$ \\
+		\texttt{jet\_tau1}, \dots, \texttt{jet\_tau4} & & N-subjettiness $\tau_1, \dots, \tau_4$ \\
+		\texttt{w} & & utež curka, ki porazdelitvi $p_T$ in $\eta$ curkov vsakega razreda izenači s porazdelitvama razreda QCD, za razred QCD je enaka 1 \\
+		\texttt{y} & & oznaka razreda, celo število od 0 do 9 v vrstnem redu QCD, Hbb, Hcc, Hgg, H4q, Hqql, Zqq, Wqq, Tbqq, Tbl \\
+		\texttt{source\_id} & & vedno 0, ne vsebuje informacije \\
+		\hline
+	\end{tabular}
+	\caption{Spremenljivke curkov v podatkovni zbirki \texttt{events}.}
+	\label{tab:jet-vars}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{llp{10.2cm}}
+		\hline
+		Spremenljivka & Enota & Opis \\
+		\hline
+		\texttt{part\_pt} & GeV & transverzalna gibalna količina delca $p_T$ \\
+		\texttt{part\_eta} & & pseudorapidnost delca $\eta$ \\
+		\texttt{part\_phi} & & azimutni kot delca $\phi$ na intervalu $[-\pi, \pi]$ \\
+		\texttt{part\_energy} & GeV & energija delca $E$ \\
+		\texttt{part\_deta} & & razlika pseudorapidnosti delca in osi curka $\Delta\eta$ \\
+		\texttt{part\_dphi} & & razlika azimutnega kota delca in osi curka $\Delta\phi$, preslikana na interval $[-\pi, \pi)$ \\
+		\texttt{part\_delta\_r} & & kotna razdalja delca od osi curka $\Delta R = \sqrt{(\Delta\eta)^2 + (\Delta\phi)^2}$ \\
+		\texttt{part\_log\_pt} & & $\ln(p_T / \mathrm{GeV})$ \\
+		\texttt{part\_log\_energy} & & $\ln(E / \mathrm{GeV})$ \\
+		\texttt{part\_log\_pt\_rel} & & $\ln(p_T / p_T^\mathrm{curek})$, logaritem deleža transverzalne gibalne količine curka, ki ga nosi delec \\
+		\texttt{part\_log\_energy\_rel} & & $\ln(E / E^\mathrm{curek})$, logaritem deleža energije curka, ki ga nosi delec \\
+		\texttt{part\_charge} & $e$ & električni naboj: $-1$, $0$ ali $+1$ \\
+		\texttt{part\_d0} & mm & vpadni parameter sledi v transverzalni ravnini $d_0$; za nevtralne delce 0 \\
+		\texttt{part\_d0\_err} & mm & negotovost $d_0$; za nevtralne delce 0 \\
+		\texttt{part\_dz} & mm & vpadni parameter sledi vzdolž osi žarka $d_z$; za nevtralne delce 0 \\
+		\texttt{part\_dz\_err} & mm & negotovost $d_z$; za nevtralne delce 0 \\
+		\texttt{part\_is\_charged\_hadron} & & 1, če je delec nabit hadron, sicer 0 \\
+		\texttt{part\_is\_neutral\_hadron} & & 1, če je delec nevtralen hadron, sicer 0 \\
+		\texttt{part\_is\_photon} & & 1, če je delec foton, sicer 0 \\
+		\texttt{part\_is\_electron} & & 1, če je delec elektron, sicer 0 \\
+		\texttt{part\_is\_muon} & & 1, če je delec mion, sicer 0 \\
+		\texttt{valid} & & vedno \texttt{True}, ne vsebuje informacije \\
+		\hline
+	\end{tabular}
+	\caption{Spremenljivke delcev v podatkovni zbirki \texttt{part}.}
+	\label{tab:part-vars}
+\end{table}
 
 \end{document}
