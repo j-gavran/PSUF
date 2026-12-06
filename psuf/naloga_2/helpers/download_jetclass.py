@@ -11,7 +11,7 @@ FILE_NAMES = [f"p{i}.hdf5" for i in range(1024, 2048)]
 DATA_DIR = Path(__file__).parents[1] / "data"
 
 
-def _download_file(fname, chunk_size):
+def _download_file(fname: Path, chunk_size: int) -> None:
     """Downloads one file to fname via a temporary .part file, renamed only when complete."""
     tmp = fname.with_name(fname.name + ".part")
 
@@ -23,7 +23,13 @@ def _download_file(fname, chunk_size):
     tmp.rename(fname)
 
 
-def download_jetclass(percent=100.0, data_dir=DATA_DIR, n_workers=8, chunk_size=1024 * 1024, file_names=None):
+def download_jetclass(
+    percent: float = 100.0,
+    data_dir: str | Path = DATA_DIR,
+    n_workers: int = 8,
+    chunk_size: int = 1024 * 1024,
+    file_names: list[str] | None = None,
+) -> list[Path]:
     """Downloads JetClass files p1024.hdf5 to p2047.hdf5 from CERNBox to data_dir.
 
     Parameters
@@ -77,7 +83,11 @@ def download_jetclass(percent=100.0, data_dir=DATA_DIR, n_workers=8, chunk_size=
     return fnames
 
 
-def download_test_jetclass(data_dir=DATA_DIR, n_workers=8, chunk_size=1024 * 1024):
+def download_test_jetclass(
+    data_dir: str | Path = DATA_DIR,
+    n_workers: int = 8,
+    chunk_size: int = 1024 * 1024,
+) -> list[Path]:
     """Downloads the last 10 % of the JetClass files, the test set of the pretrained model."""
     n_test = math.ceil(len(FILE_NAMES) * 0.1)
     return download_jetclass(
