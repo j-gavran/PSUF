@@ -32,3 +32,4 @@ hdf5plugin>=6.0.0
 # other
 requests>=2.28.1
 ruff>=0.17.6
+fastjet>=3.5.2.0
