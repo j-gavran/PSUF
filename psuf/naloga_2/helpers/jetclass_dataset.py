@@ -37,6 +37,8 @@ class JetClassDataset(Dataset):
         Global offsets of shape (n_jets + 1,).
     y : np.ndarray
         Jet labels of shape (n_jets,), from 0 to 9.
+    w : np.ndarray
+        Jet weights of shape (n_jets,), float32.
     meta : dict
         Metadata with column names and the label map.
 
@@ -57,6 +59,7 @@ class JetClassDataset(Dataset):
         with h5py.File(vds_path, "r") as f:
             self.offsets: np.ndarray = f["part_culens"][:]  # small, kept in RAM for indexing
             self.y: np.ndarray = f["events"].fields("y")[:]  # labels, one int per jet
+            self.w: np.ndarray = f["events"].fields("w")[:].astype(np.float32)  # weights, one float per jet
             self.meta: dict[str, Any] = json.loads(f["metadata"][()])
 
         self.part: h5py.Dataset | None = None  # opened lazily, separately in each worker
@@ -65,7 +68,7 @@ class JetClassDataset(Dataset):
     def __len__(self) -> int:
         return len(self.y)
 
-    def __getitem__(self, i: int) -> tuple[torch.Tensor, torch.Tensor, int]:
+    def __getitem__(self, i: int) -> tuple[torch.Tensor, torch.Tensor, int, np.float32]:
         if self.part is None or self.pid != os.getpid():
             self.part = h5py.File(self.vds_path, "r")["part"]
             self.pid = os.getpid()
@@ -81,7 +84,8 @@ class JetClassDataset(Dataset):
             x[:n, j] = values
 
         mask = np.arange(self.max_len) < n
-        return torch.from_numpy(x), torch.from_numpy(mask), int(self.y[i])
+
+        return torch.from_numpy(x), torch.from_numpy(mask), int(self.y[i]), self.w[i]
 
     def __getstate__(self) -> dict[str, Any]:
         state = self.__dict__.copy()

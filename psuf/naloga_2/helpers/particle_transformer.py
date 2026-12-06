@@ -146,9 +146,13 @@ class ParticleTransformer(nn.Module):
         return n_params
 
     def forward(
-        self, x: torch.Tensor, mask: torch.Tensor, targets: torch.Tensor | None = None
+        self,
+        x: torch.Tensor,
+        mask: torch.Tensor,
+        targets: torch.Tensor | None = None,
+        weights: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor | None]:
-        # x: (B, T, n_features), maska: (B, T) bool, tarče: (B,) int
+        # x: (B, T, n_features), maska: (B, T) bool, tarče: (B,) int, uteži curkov: (B,) float
         x = self.embedding(x)  # (B, T, n_features) -> (B, T, C)
         x = self.dropout(x)
 
@@ -169,9 +173,14 @@ class ParticleTransformer(nn.Module):
         if targets is None:
             return logits, None
 
-        # BCE potrebuje tarče iste oblike kot logits: (B,) -> one-hot (B, n_classes)
-        bce_targets = F.one_hot(targets, num_classes=self.config.n_classes).to(logits.dtype)
-        loss = F.binary_cross_entropy_with_logits(logits, bce_targets)
+        # križna entropija za vsak curek posebej, softmax čez razrede je vključen v funkcijo izgube
+        loss = F.cross_entropy(logits, targets, reduction="none")  # (B,)
+
+        if weights is None:
+            loss = loss.mean()
+        else:
+            # uteženo povprečje po curkih v paketu
+            loss = (weights * loss).sum() / weights.sum()
 
         return logits, loss
 
