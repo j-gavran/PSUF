@@ -30,6 +30,9 @@ class JetClassDataset(Dataset):
         Number of particles per jet. Jets with more are cut, jets with fewer are zero-padded, by default 40.
     preprocess : bool, optional
         Apply the transforms from PREPROCESS to the real particles (padding stays 0), by default True.
+    dtype : torch.dtype, optional
+        Data type of the returned particle features, e.g. torch.bfloat16 or torch.float16 for training with lower
+        precision, by default torch.float32.
 
     Attributes
     ----------
@@ -50,11 +53,13 @@ class JetClassDataset(Dataset):
         features: list[str],
         max_len: int = 40,
         preprocess: bool = True,
+        dtype: torch.dtype = torch.float32,
     ) -> None:
         self.vds_path = vds_path
         self.features = features
         self.max_len = max_len
         self.preprocess = preprocess
+        self.dtype = dtype
 
         with h5py.File(vds_path, "r") as f:
             self.offsets: np.ndarray = f["part_culens"][:]  # small, kept in RAM for indexing
@@ -85,7 +90,8 @@ class JetClassDataset(Dataset):
 
         mask = np.arange(self.max_len) < n
 
-        return torch.from_numpy(x), torch.from_numpy(mask), int(self.y[i]), self.w[i]
+        # preprocessing is done in float32, only the result is cast to dtype
+        return torch.from_numpy(x).to(self.dtype), torch.from_numpy(mask), int(self.y[i]), self.w[i]
 
     def __getstate__(self) -> dict[str, Any]:
         state = self.__dict__.copy()
