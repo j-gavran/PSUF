@@ -1,13 +1,14 @@
 import json
+import math
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any
 
 import h5py
 import hdf5plugin  # noqa: F401, registers the lz4 filter
 import numpy as np
 import torch
-from torch.utils.data import Dataset
+from torch.utils.data import Dataset, Sampler
 
 PREPROCESS: dict[str, Callable[[np.ndarray], np.ndarray]] = {
     "part_d0": np.tanh,
@@ -70,30 +71,89 @@ class JetClassDataset(Dataset):
         self.part: h5py.Dataset | None = None  # opened lazily, separately in each worker
         self.pid: int | None = None
 
-    def __len__(self) -> int:
-        return len(self.y)
-
-    def __getitem__(self, i: int) -> tuple[torch.Tensor, torch.Tensor, int, np.float32]:
+    def _read(self, start: int, stop: int) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         if self.part is None or self.pid != os.getpid():
-            self.part = h5py.File(self.vds_path, "r")["part"]
+            self.part = h5py.File(self.vds_path, "r", rdcc_nbytes=0)["part"]
             self.pid = os.getpid()
 
-        part = self.part[self.offsets[i] : self.offsets[i + 1]][: self.max_len]  # only this jet is read
-        n = len(part)
+        offsets = self.offsets[start : stop + 1]
+        part = self.part[offsets[0] : offsets[-1]]  # particles of consecutive jets are consecutive: one read
 
-        x = np.zeros((self.max_len, len(self.features)), dtype=np.float32)
+        n = np.minimum(np.diff(offsets), self.max_len)  # particles kept per jet
+        mask = np.arange(self.max_len) < n[:, None]  # (B, max_len)
+
+        jet_start = offsets[:-1] - offsets[0]  # (B,)
+        rows = jet_start[:, None] + np.arange(self.max_len)  # (B, max_len)
+        rows = rows[mask]
+
+        x = np.zeros((stop - start, self.max_len, len(self.features)), dtype=np.float32)
         for j, name in enumerate(self.features):
-            values = part[name]
+            values = part[name][rows]
             if self.preprocess and name in PREPROCESS:
                 values = PREPROCESS[name](values)
-            x[:n, j] = values
+            x[mask, j] = values
 
-        mask = np.arange(self.max_len) < n
+        y = torch.from_numpy(self.y[start:stop].astype(np.int64))
+        w = torch.from_numpy(self.w[start:stop].copy())
 
         # preprocessing is done in float32, only the result is cast to dtype
-        return torch.from_numpy(x).to(self.dtype), torch.from_numpy(mask), int(self.y[i]), self.w[i]
+        return torch.from_numpy(x).to(self.dtype), torch.from_numpy(mask), y, w
+
+    def __getitem__(self, idx: int | slice) -> tuple[torch.Tensor, torch.Tensor, Any, Any]:
+        """One jet for an int, or a whole batch of consecutive jets for a slice."""
+        if isinstance(idx, slice):
+            start, stop, _ = idx.indices(len(self))
+            # x (B, max_len, n_features), mask (B, max_len), y (B,) int64 and w (B,) float32
+            return self._read(start, stop)
+
+        x, mask, _, _ = self._read(idx, idx + 1)
+        # x (max_len, n_features), mask (max_len,), y int and w np.float32
+        return x[0], mask[0], int(self.y[idx]), self.w[idx]
+
+    def __len__(self) -> int:
+        return len(self.y)
 
     def __getstate__(self) -> dict[str, Any]:
         state = self.__dict__.copy()
         state["part"] = None  # h5py handles can't be pickled, workers open their own
         return state
+
+
+class RandomBatchSampler(Sampler):
+    """Yields slices of batch_size consecutive jets, in random order if shuffle.
+
+    Parameters
+    ----------
+    dataset : JetClassDataset
+        Dataset to sample from.
+    batch_size : int
+        Number of jets in a batch.
+    shuffle : bool, optional
+        Shuffle the order of the batches every epoch, by default False.
+    drop_last : bool, optional
+        Drop the last incomplete batch, by default False.
+
+    """
+
+    def __init__(self, dataset: Dataset, batch_size: int, shuffle: bool = False, drop_last: bool = False) -> None:
+        self.n_jets = len(dataset)
+        self.batch_size = batch_size
+        self.shuffle = shuffle
+        self.drop_last = drop_last
+
+    def __len__(self) -> int:
+        if self.drop_last:
+            return self.n_jets // self.batch_size
+
+        return math.ceil(self.n_jets / self.batch_size)
+
+    def __iter__(self) -> Iterator[slice]:
+        if self.shuffle:
+            batch_ids = torch.randperm(len(self))
+        else:
+            batch_ids = torch.arange(len(self))
+
+        for batch_id in batch_ids.tolist():
+            start = batch_id * self.batch_size
+            stop = min(start + self.batch_size, self.n_jets)  # the last batch can be shorter
+            yield slice(start, stop)
