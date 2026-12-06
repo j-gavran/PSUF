@@ -23,19 +23,22 @@ def _download_file(fname, chunk_size):
     tmp.rename(fname)
 
 
-def download_jetclass(percent=100.0, data_dir=DATA_DIR, n_workers=8, chunk_size=1024 * 1024):
+def download_jetclass(percent=100.0, data_dir=DATA_DIR, n_workers=8, chunk_size=1024 * 1024, file_names=None):
     """Downloads JetClass files p1024.hdf5 to p2047.hdf5 from CERNBox to data_dir.
 
     Parameters
     ----------
     percent : float, optional
-        Percent of all 1024 files to download, by default 100.
+        Percent of all 1024 files to download, starting from the first one, by default 100. Ignored if file_names
+        is given.
     data_dir : str or Path, optional
         Download directory (created if missing), by default psuf/naloga_2/data.
     n_workers : int, optional
         Number of files downloaded in parallel, by default 8.
     chunk_size : int, optional
         Chunk size for downloading in bytes, by default 1 MiB.
+    file_names : list of str, optional
+        Names of the files to download, e.g. ["p1024.hdf5", "p1025.hdf5"], by default None (use percent).
 
     Returns
     -------
@@ -43,17 +46,24 @@ def download_jetclass(percent=100.0, data_dir=DATA_DIR, n_workers=8, chunk_size=
         Paths to the requested files.
 
     """
-    if not 0 < percent <= 100:
-        raise ValueError(f"percent must be in (0, 100], got {percent}!")
+    if file_names is None:
+        if not 0 < percent <= 100:
+            raise ValueError(f"percent must be in (0, 100], got {percent}!")
+
+        n_files = math.ceil(len(FILE_NAMES) * percent / 100)
+        file_names = FILE_NAMES[:n_files]
+    else:
+        unknown = [name for name in file_names if name not in FILE_NAMES]
+        if unknown:
+            raise ValueError(f"Unknown file names {unknown}, expected names from p1024.hdf5 to p2047.hdf5!")
 
     data_dir = Path(data_dir)
     data_dir.mkdir(parents=True, exist_ok=True)
 
-    n_files = math.ceil(len(FILE_NAMES) * percent / 100)
-    fnames = [data_dir / name for name in FILE_NAMES[:n_files]]
+    fnames = [data_dir / name for name in file_names]
     missing = [f for f in fnames if not f.is_file()]
 
-    print(f"{n_files - len(missing)}/{n_files} files already in {data_dir}, downloading {len(missing)}...")
+    print(f"{len(fnames) - len(missing)}/{len(fnames)} files already in {data_dir}, downloading {len(missing)}...")
 
     executor = ThreadPoolExecutor(max_workers=n_workers)
     try:
@@ -65,6 +75,17 @@ def download_jetclass(percent=100.0, data_dir=DATA_DIR, n_workers=8, chunk_size=
         executor.shutdown(wait=True, cancel_futures=True)
 
     return fnames
+
+
+def download_test_jetclass(data_dir=DATA_DIR, n_workers=8, chunk_size=1024 * 1024):
+    """Downloads the last 10 % of the JetClass files, the test set of the pretrained model."""
+    n_test = math.ceil(len(FILE_NAMES) * 0.1)
+    return download_jetclass(
+        data_dir=data_dir,
+        n_workers=n_workers,
+        chunk_size=chunk_size,
+        file_names=FILE_NAMES[-n_test:],
+    )
 
 
 if __name__ == "__main__":
