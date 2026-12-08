@@ -4,6 +4,7 @@ scipy>=1.14.1
 uncertainties>=3.2.2
 einops>=0.8.0
 awkward>=2.13.0
+vector>=1.9.0
 
 # dataframes
 pandas>=2.2.2
