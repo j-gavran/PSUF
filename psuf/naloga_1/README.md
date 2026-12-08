@@ -29,12 +29,6 @@ from psuf.naloga_1.helpers.fit_CB import CrystalBall
 python -m psuf.naloga_1.helpers.fit_CB
 ```
 
-Za primer v `extra/torchGPR/` namesti še dodatne knjižnice (v direktoriju repozitorija):
-
-```shell
-pip install -r psuf/naloga_1/extra/extra_requirements.txt
-```
-
 ## Navodila in usmeritve
 
 V nadaljevanju sledijo podrobnejša navodila in usmeritve za lažje reševanje naloge.
